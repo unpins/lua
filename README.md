@@ -70,8 +70,8 @@ The [Releases](https://github.com/unpins/lua/releases) page has standalone binar
   (`share/lua/5.5`, `lib/lua/5.5`) and in the current directory; on Windows,
   in the executable's folder (and its `lua` subfolder) and the current
   directory.
-- **Static liblua.** Upstream builds liblua as a DLL on Windows (mingw) and a
-  dylib on macOS; here `liblua.a` is linked in on every target.
+- **Static liblua.** Upstream builds liblua as a DLL on Windows and a dylib on
+  macOS; here `liblua.a` is linked in on every target.
 - **Not included:** loading compiled C modules (`require` of a `.so` or
   `.dll`; they link against a shared liblua this binary doesn't have).
 - **Tests:** the Lua test suite is not run: it is a separate download, not
