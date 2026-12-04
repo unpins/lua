@@ -60,11 +60,23 @@
           doCheck = false;
         } // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
           # Lua 5.5's linux recipe dlopen()s libreadline.so at run time, which a
-          # static binary cannot do. LUA_USE_READLINE links it in instead (what
-          # 5.4's linux-readline did); CFLAGS from nixpkgs drops MYCFLAGS.
+          # static binary cannot do. LUA_USE_READLINE links the line editor in
+          # instead; CFLAGS from nixpkgs drops MYCFLAGS. libedit, as upstream's
+          # BSD recipe, not GNU readline: its GPL would govern the MIT binary.
+          # lua.c includes <readline/*.h>, which libedit ships as
+          # <editline/readline.h> only.
+          buildInputs = builtins.filter (d: (d.pname or "") != "readline")
+            (old.buildInputs or [ ]) ++ [ p.libedit ];
+          propagatedBuildInputs = builtins.filter (d: (d.pname or "") != "readline")
+            (old.propagatedBuildInputs or [ ]);
           env = (old.env or { }) // { NIX_CFLAGS_COMPILE = "-DLUA_USE_READLINE"; };
           postConfigure = (if old.postConfigure == null then "" else old.postConfigure) + ''
-            makeFlagsArray+=("MYLIBS=-lreadline -lncurses")
+            mkdir -p rl-compat/readline
+            for h in readline history; do
+              echo '#include <editline/readline.h>' > rl-compat/readline/$h.h
+            done
+            NIX_CFLAGS_COMPILE+=" -I$PWD/rl-compat"
+            makeFlagsArray+=("MYLIBS=-ledit -lncurses")
           '';
         } // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           # darwin liblua-as-static (self-fold needs a captured `.a`):
